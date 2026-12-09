@@ -11,7 +11,7 @@ CREATE TABLE reseau.capteur (
     type_capteur VARCHAR(20) NOT NULL CHECK (type_capteur IN ('temperature', 'air', 'sonometre')), 
     date_mise_service DATE NOT NULL, 
     date_retrait DATE, 
-    etat VARCHAR(20) NOT NULL CHECK (etat IN ('actif', 'inactif', 'en_maintenance')), 
+    etat VARCHAR(20) NOT NULL CHECK (etat IN ('actif', 'inactif', 'hors_service')), 
     CONSTRAINT chk_dates_service CHECK (date_retrait IS NULL OR date_retrait >= date_mise_service) 
 ); 
 
