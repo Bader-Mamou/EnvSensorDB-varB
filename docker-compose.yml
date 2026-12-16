@@ -1,0 +1,46 @@
+name: envsensor
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./donnees_variante_B:/data:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "127.0.0.1:5055:80"
+    configs:
+      - source: servers
+        target: /pgadmin4/servers.json
+      - source: pgpass
+        target: /config/pgpass
+        uid: "5050"
+        mode: 0400
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+
+configs:
+  servers:
+    content: |
+      {"Servers": {"1": {"Name": "EnvSensorDB", "Group": "Servers", "Host": "db", "Port": 5432,
+        "MaintenanceDB": "postgres", "Username": "postgres", "PassFile": "/config/pgpass"}}}
+  pgpass:
+    content: |
+      db:5432:*:postgres:postgres
