@@ -1,4 +1,5 @@
 
+
 -- ================================================================= 
 -- SCRIPT 02 : Référentiel des Capteurs avec Héritage PostgreSQL (INHERITS) 
 -- Variante B : Température, Qualité de l'Air, Sonomètre 
@@ -37,3 +38,12 @@ FROM information_schema.tables
 WHERE table_schema = 'reseau'
 ORDER BY table_name;
 
+
+-- 1. Supprimer la contrainte restrictive actuelle
+ALTER TABLE reseau.capteur
+    DROP CONSTRAINT IF EXISTS capteur_type_capteur_check;
+
+-- 2. Ajouter la contrainte mise à jour incluant 'bruit'
+ALTER TABLE reseau.capteur
+    ADD CONSTRAINT capteur_type_capteur_check
+    CHECK (type_capteur IN ('temperature', 'air', 'bruit', 'sonometre'));

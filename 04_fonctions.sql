@@ -1,15 +1,8 @@
------------------------------------------------------------------
-/* =================================================================
-   SCRIPT 04 : Fonctions et Opérations Métier en Base (Étape 3.1)
-   Variante B : Distance, Conversion d'unités et Contrôle de seuils
-   ================================================================= */
-
-
-
+\encoding UTF8
 /* 1. Calcul de la distance en km entre deux positions (Formule d'Haversine) */
 CREATE OR REPLACE FUNCTION reseau.fn_distance_km(
-    pos1 reseau.type_position,
-    pos2 reseau.type_position
+    pos1 reseau.position_station,
+    pos2 reseau.position_station
 ) RETURNS NUMERIC AS $$
 DECLARE
     lat1 NUMERIC;

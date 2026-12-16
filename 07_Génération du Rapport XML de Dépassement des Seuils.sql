@@ -1,3 +1,5 @@
+
+$
 /* =================================================================
    SCRIPT 07 : Génération du Rapport XML de Dépassement des Seuils
    Projet : Réseau de capteurs environnementaux

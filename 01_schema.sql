@@ -70,3 +70,11 @@ SELECT table_name
 FROM information_schema.tables
 WHERE table_schema = 'reseau';
 
+-----------------------------
+/* 1. Mise à jour de la contrainte de vérification sur la table mère capteur */
+ALTER TABLE reseau.capteur 
+    DROP CONSTRAINT IF EXISTS capteur_etat_check CASCADE;
+
+ALTER TABLE reseau.capteur 
+    ADD CONSTRAINT capteur_etat_check 
+    CHECK (etat IN ('actif', 'inactif', 'hors_service'));
