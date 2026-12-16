@@ -1,4 +1,4 @@
--- 02 : mesures d'une zone, partitionnées par semaine (variable :zone)
+-- Mesures d'une zone, partitionnées par semaine (variable :zone)
 CREATE TABLE mesure (
     zone        SMALLINT    NOT NULL,
     capteur     VARCHAR(20) NOT NULL,

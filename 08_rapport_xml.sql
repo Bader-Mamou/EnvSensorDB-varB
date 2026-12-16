@@ -1,4 +1,7 @@
--- 07 : rapport XML des dépassements (capteurs sans dépassement inclus)
+-- 08 : rapport XML des dépassements (capteurs sans dépassement inclus)
+-- Seuls les capteurs en service pendant la période apparaissent, et seules leurs
+-- mesures prises entre la mise en service et le retrait (jour inclus) comptent.
+\c centre
 CREATE FUNCTION fn_generer_rapport_depassements(p_debut TIMESTAMP, p_fin TIMESTAMP)
 RETURNS XML LANGUAGE sql STABLE SET search_path = reseau AS $$
     WITH grandeurs AS (
@@ -6,10 +9,15 @@ RETURNS XML LANGUAGE sql STABLE SET search_path = reseau AS $$
         FROM capteur c
         JOIN pg_class p ON p.oid = c.tableoid
         JOIN seuil s ON 'capteur_' || s.type_capteur = p.relname
+        WHERE c.mise_en_service <= p_fin::date
+          AND (c.date_retrait IS NULL OR c.date_retrait >= p_debut::date)
     ),
     valeurs AS (
         SELECT m.capteur, v.grandeur, v.valeur, m.instant
         FROM mesure m
+        JOIN capteur c ON c.code = m.capteur
+             AND m.instant >= c.mise_en_service
+             AND (c.date_retrait IS NULL OR m.instant < c.date_retrait + 1)
         CROSS JOIN LATERAL (VALUES
             ('valeur', m.temperature::numeric), ('pm25', (m.air).pm25::numeric),
             ('pm10', (m.air).pm10::numeric),    ('no2', (m.air).no2::numeric),

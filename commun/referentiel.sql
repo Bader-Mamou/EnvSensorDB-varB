@@ -1,4 +1,4 @@
--- 01 : référentiel commun au centre et aux zones
+-- Référentiel commun au centre et aux zones
 \encoding UTF8
 CREATE SCHEMA reseau;
 SET search_path = reseau, public;

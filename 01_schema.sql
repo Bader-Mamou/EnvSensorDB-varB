@@ -1,80 +1,29 @@
+-- 01 : vérifications, création des trois bases et du schéma du référentiel
+-- A lancer depuis la racine du projet, connecté à la base postgres
+\set ON_ERROR_STOP on
+\encoding UTF8
+\if :{?mdp}
+\else
+  \prompt 'Mot de passe PostgreSQL : ' mdp
+\endif
+\if :{?xml}
+\else
+  \set xml 'C:/Users/bader/Desktop/Cabdd/projet/donnees_variante_B/lots_B.xml'
+\endif
+SELECT current_setting('port') AS port,
+       current_setting('wal_level') = 'logical' AS logique \gset
+\if :logique
+\else
+  DO $$ BEGIN RAISE EXCEPTION 'wal_level doit valoir logical (voir README), puis redémarrer PostgreSQL'; END $$;
+\endif
 
+CREATE DATABASE centre ENCODING 'UTF8' TEMPLATE template0;
+CREATE DATABASE zone1  ENCODING 'UTF8' TEMPLATE template0;
+CREATE DATABASE zone2  ENCODING 'UTF8' TEMPLATE template0;
 
-
-
-
--- ==========================================
--- MINI-PROJET : RESEAU DE CAPTEURS
--- VARIANTE B : SONOMETRE
--- Script 01 : Schema and Stations
--- ==========================================
-
--- 1. Create project schema
-CREATE SCHEMA IF NOT EXISTS reseau;
-
--- 2. Create a composite type for station position
-DO $$
-BEGIN
-    CREATE TYPE reseau.position_station AS (
-        latitude  NUMERIC(9,6),
-        longitude NUMERIC(9,6),
-        altitude  NUMERIC(8,2)
-    );
-EXCEPTION
-    WHEN duplicate_object THEN NULL;
-END $$;
-
--- 3. Create the station table
-CREATE TABLE IF NOT EXISTS reseau.station (
-    code VARCHAR(10) PRIMARY KEY,
-    nom VARCHAR(100) NOT NULL,
-    wilaya VARCHAR(50) NOT NULL,
-
-    zone SMALLINT NOT NULL,
-
-    position reseau.position_station NOT NULL,
-
-    -- Valid zones
-    CONSTRAINT chk_zone
-        CHECK (zone IN (1, 2)),
-
-    -- Variant B: wilaya / zone correspondence
-    CONSTRAINT chk_wilaya_zone
-        CHECK (
-            (wilaya IN ('Alger', 'Blida') AND zone = 1)
-            OR
-            (wilaya IN ('Tizi Ouzou', 'Bouira') AND zone = 2)
-        ),
-
-    -- Geographic validation
-    CONSTRAINT chk_latitude
-        CHECK (
-            (position).latitude BETWEEN -90 AND 90
-        ),
-
-    CONSTRAINT chk_longitude
-        CHECK (
-            (position).longitude BETWEEN -180 AND 180
-        ),
-
-    CONSTRAINT chk_coordinates
-        CHECK (
-            (position).latitude IS NOT NULL
-            AND (position).longitude IS NOT NULL
-            AND (position).altitude IS NOT NULL
-        )
-);
-
--- 4. Verify creation
-SELECT table_name
-FROM information_schema.tables
-WHERE table_schema = 'reseau';
-
------------------------------
-/* 1. Mise à jour de la contrainte de vérification sur la table mère capteur */
-ALTER TABLE reseau.capteur 
-    DROP CONSTRAINT IF EXISTS capteur_etat_check CASCADE;
-
-ALTER TABLE reseau.capteur 
-    ADD CONSTRAINT capteur_etat_check 
-    CHECK (etat IN ('actif', 'inactif', 'hors_service'));
+\c centre
+\ir commun/referentiel.sql
+\c zone1
+\ir commun/referentiel.sql
+\c zone2
+\ir commun/referentiel.sql
